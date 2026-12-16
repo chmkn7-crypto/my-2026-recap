@@ -14,7 +14,7 @@
     { id: 'm4', t: '채팅으로 매거진 재료 뽑기', en: 'CHAT', ic: 'message-text', tint: 'green' },
     { id: 'm5', t: '선택 카드', en: 'CARDS', ic: 'card-stack', tint: 'pink' },
     { id: 'm6', t: '2027 예언', en: 'PREDICTION', ic: 'eye', tint: 'pink' },
-    { id: 'm7', t: '에디터의 한 줄 평', en: "EDITOR'S NOTE", ic: 'edit', tint: 'pink' },
+    { id: 'm7', t: '나의 한 줄 평', en: 'ONE LINE', ic: 'edit', tint: 'pink' },
     { id: 'm8', t: '내 RECAP 재료', en: 'CONTENTS', ic: 'notes', tint: 'yellow' },
     { id: 'm9', t: '사이트 도구로 매거진 만들기', en: 'MAGAZINE', ic: 'book-open', tint: 'yellow' },
     { id: 'm10', t: '제출하기', en: 'UPLOAD', ic: 'upload', tint: 'yellow' }
@@ -23,7 +23,7 @@
 
   /* ---------- 저장 ----------
      선택 카드는 카드마다 따로 저장한다: my-2026-recap-v2:card:words 처럼 카드 하나에 키 하나 */
-  function blank() { return { name: '', field: '', custom: '', point: '', way: 'likes', max: 0, checks: {}, first: '', up: {}, chat: {}, pick: '', cite: false, card: '', future: {}, line: '' }; }
+  function blank() { return { name: '', field: '', custom: '', kind: {}, etc: {}, point: '', way: 'likes', max: 0, checks: {}, first: '', up: {}, chat: {}, pick: '', cite: false, card: '', future: {}, line: '' }; }
   var S = load(), CARD = loadCards();
   function load() {
     var b = blank(), v;
@@ -70,15 +70,16 @@
       { t: '인용 번호로 출처 확인', ok: !!S.cite, go: 4, sub: 3 },
       { t: '선택 카드 1장 이상 만들고 패들렛에 올리기', ok: cardUp(), go: 5 },
       { t: '2027 예언', ok: futureOk(), go: 6 },
-      { t: '에디터의 한 줄 평', ok: !!tr(S.line), go: 7 },
+      { t: '나의 한 줄 평', ok: !!tr(S.line), go: 7 },
       { t: '사이트 도구 매거진 만들고 패들렛에 올리기', ok: siteUp(), go: 9 }
     ];
   }
 
   /* 나의 2026 타입: 점수가 가장 높은 하나 */
+  function named(k) { var t = D.TYPES[k]; return { name: T(t.name), icon: t.icon, desc: t.desc }; }
   function typeOf() {
     var ready = checklist().slice(0, -1).every(function (x) { return x.ok; });
-    if (ready && cardsDone().length >= 2) return D.TYPES.editor;
+    if (ready && cardsDone().length >= 2) return named('allclear');
     var guess = tr(S.future.b).length, sc = {
       fan: (cardOk('words') ? 4 : 0) + (tr(S.point) ? .5 : 0) + (chatOk('mypick') ? 1 : 0),
       toon: cardOk('comic') || cardOk('video') ? 4.5 : 0,
@@ -89,7 +90,7 @@
       collector: (cardOk('slides') || cardOk('glance') || cardOk('report') ? 3 : 0) + (S.checks.sources ? .7 : 0) + (S.checks.mine ? .8 : 0) + chats() * .3
     }, best = 'minimal', top = 1.4;
     Object.keys(sc).forEach(function (k) { if (sc[k] > top) { top = sc[k]; best = k; } });
-    return D.TYPES[best];
+    return named(best);
   }
 
   /* 매거진 재료. 재료 확인 화면과 사이트 설명문이 같은 값을 쓴다 */
@@ -159,7 +160,7 @@
       '<h1 class="mega" tabindex="-1">MY 2026<br>RECAP</h1><p class="tag">나만의 2026 트렌드 매거진</p>' +
       win('START', back
         ? '<p class="hello"><b>' + esc(S.name) + '</b>님의 RECAP이 저장되어 있어요.</p><button type="button" class="btn big" data-act="resume"><span>이어서 하기</span>' + icon('chevron-right', 22) + '</button><button type="button" class="link" data-act="reset">다른 사람이에요. 처음부터 시작</button>'
-        : '<form id="startForm"><label for="name">이름</label><input id="name" autocomplete="off" maxlength="12" placeholder="매거진 편집장 이름으로 들어가요" value="' + esc(S.name) + '"><button class="btn big"><span>시작</span>' + icon('chevron-right', 22) + '</button></form>', 'w-start') + '</div>';
+        : '<form id="startForm"><label for="name">이름</label><input id="name" autocomplete="off" maxlength="12" placeholder="매거진 표지에 made by 이름으로 들어가요" value="' + esc(S.name) + '"><button class="btn big"><span>시작</span>' + icon('chevron-right', 22) + '</button></form>', 'w-start') + '</div>';
   };
 
   V.m1 = function () {
@@ -180,15 +181,29 @@
       '<div class="way" role="tabpanel"><p>' + esc(P.fill(w.text, { '예시': ex })) + '</p>' + (w.prompt ? bubble(T(w.prompt)) : '') + '</div>' +
       '<label class="fl" for="point">내 관심 포인트</label><input id="point" data-in="point" maxlength="30" autocomplete="off" placeholder="' + esc(w.ph) + '" value="' + esc(S.point) + '"><div id="pointAsk">' + pointAsk() + '</div>';
   }
+  /* 기본 소스: 세부 종류를 고르면 공통 기사 + 그 종류의 기사. 고른 종류는 분야마다 따로 기억한다 */
+  function kindId(f) { return S.kind[f.id] || f.kinds[0].name; }   /* 안 고르면 첫 종류의 기사를 바로 보여 준다 */
+  function kindOf(f) { var k = kindId(f); return k === 'etc' ? { etc: true } : f.kinds.filter(function (x) { return x.name === k; })[0] || f.kinds[0]; }
+  function etcAsk() { var v = tr(S.etc[S.field]); return v ? bubble(P.fill(D.SEARCH_KIND, { '종류': v })) : '<p class="small">종류를 적으면 검색어가 여기에 나와요.</p>'; }
+  function basicHtml() {
+    var f = fieldObj();
+    if (!f) return '<h2>기본 소스: "소스 찾기"에 검색어 넣고 2개 추가하기</h2>' + bubble(T(D.SEARCH_BASIC));
+    var k = kindOf(f), out = '<h2>기본 소스: 세부 종류를 고르고 기사 2개 넣기</h2><div class="chips kinds" role="radiogroup" aria-label="세부 종류">' +
+      f.kinds.map(function (x) { return [x.name, x.name]; }).concat([['etc', D.KIND_ETC]]).map(function (x) { return '<button type="button" class="chip" role="radio" aria-checked="' + (kindId(f) === x[0]) + '" data-kind="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+    if (k.etc) return out + '<label class="fl" for="etc">찾고 싶은 종류</label><input id="etc" data-etc maxlength="20" autocomplete="off" placeholder="' + esc(f.name) + '에서 찾고 싶은 종류" value="' + esc(S.etc[f.id] || '') + '"><p class="guide">검색어를 복사해 "소스 찾기"에 넣고 기사 2개를 추가하세요.</p><div id="etcAsk">' + etcAsk() + '</div>';
+    var slots = [{ tag: '공통', a: f.common, q: T(D.SEARCH_BASIC) }, { tag: k.name, a: k, q: P.fill(D.SEARCH_KIND, { '종류': k.name }) }];
+    var full = slots.filter(function (x) { return x.a && x.a.url; }), none = slots.filter(function (x) { return !x.a || !x.a.url; });
+    if (full.length) out += '<p class="guide">기사 주소를 복사해 "웹사이트"에 붙여 넣으세요.</p><div class="arts">' + full.map(function (x) {
+      return '<div class="art"><div><a href="' + esc(x.a.url) + '" target="_blank" rel="noopener">' + esc(x.a.title) + '</a><small><b>' + esc(x.tag) + '</b> ' + esc(x.a.from || '') + '</small></div>' + copyBtn(x.a.url, '주소 복사', 'sm alt') + '</div>';
+    }).join('') + '</div>' + (full.length > 1 ? copyBtn(full.map(function (x) { return x.a.url; }).join('\n'), '주소 ' + full.length + '개 한 번에 복사') : '');
+    if (none.length) out += '<p class="guide">' + (full.length ? '나머지 1개는 이 검색어를 "소스 찾기"에 넣고 추가하세요.' : '검색어를 하나씩 "소스 찾기"에 넣고 기사를 1개씩 추가하세요.') + '</p>' + none.map(function (x) { return bubble(x.q); }).join('') +
+      (TEACHER ? '<p class="t-note">TODO: ' + esc(f.name) + '의 ' + none.map(function (x) { return esc(x.tag); }).join(', ') + ' 기사가 비어 있어요. data.js에 넣으면 검색어 대신 기사가 나와요.</p>' : '');
+    return out;
+  }
   V.m2 = function () {
-    var f = fieldObj(), a = (f && f.articles || []).filter(function (x) { return x.url; });
-    var urls = a.map(function (x) { return x.url; }).join('\n');
     return mission(2, head(2, '기본 소스 2개에 내 관심 포인트 소스를 1~2개 더하면 끝이에요.') +
       '<ol class="todo"><li><div><h2>노트북 열고 "새로 만들기" 누르기</h2>' + nbBtn('Gemini Notebook 열기') + '</div></li>' +
-      (a.length ? '<li><div><h2>기본 소스: 기사 주소를 복사해 "웹사이트"에 붙여 넣기</h2><div class="arts">' + a.map(function (x) {
-        return '<div class="art"><div><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a><small>' + esc(x.from || '') + '</small></div>' + copyBtn(x.url, '주소 복사', 'sm alt') + '</div>';
-      }).join('') + '</div>' + (a.length > 1 ? copyBtn(urls, '주소 ' + a.length + '개 한 번에 복사') : '') + '</div></li>'
-        : '<li><div><h2>기본 소스: "소스 찾기"에 검색어 넣고 2개 추가하기</h2>' + bubble(T(D.SEARCH_BASIC)) + (TEACHER ? '<p class="t-note">이 분야는 기사 링크가 비어 있어요. data.js의 articles에 넣으면 기사 목록으로 바뀌어요.</p>' : '') + '</div></li>') +
+      '<li><div id="basicBox">' + basicHtml() + '</div></li>' +
       '<li><div><h2>나만의 소스: 내 관심 포인트 기사 더 넣기</h2><p class="guide">' + esc(D.POINT_GUIDE) + '</p><div id="pointBox">' + pointHtml() + '</div></div></li></ol>' +
       '<div class="ticks t3">' + tick('notebook', S.checks.notebook, '노트북을 만들었어요') + tick('sources', S.checks.sources, '기본 소스 2개를 넣었어요') + tick('mine', S.checks.mine, '나만의 소스를 넣었어요') + '</div>');
   };
@@ -279,18 +294,18 @@
     }
     var cards = cardsDone().map(function (e) { return '<p><b>' + esc(T(e.name)) + '</b> ' + esc(tr(CARD[e.id])) + '</p>'; }).join('');
     return mission(8, head(8, '매거진에 들어갈 순서예요. 고칠 곳이 있으면 고치기를 누르세요.') + '<div class="mats">' +
-      row('COVER', hasField() ? '<p><b>MY 2026 RECAP</b> ' + esc(fieldName()) + ' / 편집장 ' + esc(tr(S.name)) + '</p>' : '', 1) +
+      row('COVER', hasField() ? '<p><b>MY 2026 RECAP</b> ' + esc(fieldName()) + (tr(S.name) ? ' / made by ' + esc(tr(S.name)) : '') + '</p>' : '', 1) +
       row('2026 KEYWORDS', lines(m.keywords), 4, 0) + row('TOP 3 TRENDS', lines(m.top3), 4, 1) + row('BIG ISSUE', txt(m.issue), 4, 2) +
       row('BY NUMBERS', m.numText ? (m.num ? '<strong>' + esc(m.num) + '</strong>' : '') + txt(m.numText) + (S.cite ? '<span class="stamp"><b>출처 확인</b><i>SOURCE OK</i></span>' : '') : '', 4, 3, 'num') +
       row('MY PICK', m.mypick || tr(S.point) ? '<p>' + (tr(S.point) ? '<b>' + esc(S.point) + '</b> ' : '') + esc(m.mypick) + '</p>' + (m.mypick ? '' : '<p class="none">이야기가 비어 있음</p>') : '', 4, 4) +
       row('선택 카드', cards, 5) +
       row('2027 PREDICTION', m.a || m.b ? (m.a ? '<p><b>근거</b> ' + esc(m.a) + '</p>' : '<p class="none">근거가 비어 있음</p>') + (m.b ? '<p><b>내 예상</b> ' + esc(m.b) + '</p>' : '<p class="none">내 예상이 비어 있음</p>') : '', 6) +
-      row("EDITOR'S NOTE", tr(S.line) ? '<p>' + esc(T(D.ONE_LINE_BEFORE)) + ' <b>' + esc(tr(S.line)) + '</b>' + esc(D.ONE_LINE_AFTER) + '</p>' : '', 7) +
+      row('나의 한 줄 평', tr(S.line) ? '<p>' + esc(T(D.ONE_LINE_BEFORE)) + ' <b>' + esc(tr(S.line)) + '</b>' + esc(D.ONE_LINE_AFTER) + '</p>' : '', 7) +
       row('나의 2026 타입', '<p><b>' + esc(typeOf().name) + '</b> ' + esc(typeOf().desc) + '</p>', 7) + '</div>');
   };
 
   V.m9 = function () {
-    var miss = [['채팅 재료 ' + (5 - chats()) + '개', chats() === 5], ['선택 카드', cardsDone().length], ['2027 예언', futureOk()], ['에디터의 한 줄 평', tr(S.line)]].filter(function (x) { return !x[1]; }), text = siteText();
+    var miss = [['채팅 재료 ' + (5 - chats()) + '개', chats() === 5], ['선택 카드', cardsDone().length], ['2027 예언', futureOk()], ['나의 한 줄 평', tr(S.line)]].filter(function (x) { return !x[1]; }), text = siteText();
     return mission(9, head(9, '아래 설명문만 붙여 넣으면 노트북이 내 매거진 사이트를 만들어 줘요.') +
       '<ol class="todo"><li><div><h2>설명문 복사하기</h2><pre class="site" tabindex="0">' + esc(text) + '</pre>' + copyBtn(text, '설명문 복사', 'big') +
       (miss.length ? '<p class="small">비어 있어서 빠진 곳이 있어요: ' + miss.map(function (x) { return x[0]; }).join(', ') + '. 이대로 만들어도 돼요.</p>' : '') + '</div></li>' +
@@ -360,7 +375,7 @@
   /* ---------- 선생님 보기 예시 ---------- */
   function demo() {
     var m = S.max; clearAll(); S.max = m;
-    S.name = '김하늘'; S.field = 'kpop'; S.point = '중소 기획사의 위기'; S.checks = { notebook: true, sources: true, mine: true }; S.first = 'comic'; S.up = { comic: true }; S.cite = true;
+    S.name = '김하늘'; S.field = 'kpop'; S.kind = { kpop: '걸그룹' }; S.point = '중소 기획사의 위기'; S.checks = { notebook: true, sources: true, mine: true }; S.first = 'comic'; S.up = { comic: true }; S.cite = true;
     S.chat = {
       keywords: '자료를 바탕으로 한 키워드 3개입니다.\n\n1. **역대 최다 판매**: 상반기 음반 판매량이 4953만 장으로 가장 많았습니다. [1]\n2. **판매의 이면**: 중소 기획사는 여전히 어렵다고 말합니다. [2]\n3. **숫자와 체감**: 기록은 좋아졌지만 현장의 느낌은 달랐습니다. [1, 2]',
       top3: '1위: 음반 판매 신기록 - 상반기에만 4953만 장이 팔렸습니다. [2]\n2위: 중소 기획사의 위기 - 판매량만으로는 제작비를 감당하기 어렵습니다. [2]\n3위: 황금기 논쟁 - 같은 숫자를 두고 해석이 갈렸습니다. [1]',
@@ -401,6 +416,7 @@
       if (d.pin && $('#pin')) $('#pin').scrollIntoView({ block: 'center' });
       return;
     }
+    if (d.kind) { S.kind[S.field] = d.kind; save(); $('#basicBox').innerHTML = basicHtml(); (d.kind === 'etc' ? $('#etc') : $('#basicBox [aria-checked=true]')).focus(); return; }
     if (d.way) { S.way = d.way; save(); $('#pointBox').innerHTML = pointHtml(); $('[data-way="' + d.way + '"]').focus(); return; }
     if (d.first) { S.first = S.card = d.first; save(); render(); $('[data-first="' + d.first + '"]').focus({ preventScroll: true }); $('#detail').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (d.field) { S.field = d.field; save(); render(); var t = d.field === 'custom' ? $('#custom') : $('[data-field="' + d.field + '"]'); t.focus(); return; }
@@ -415,6 +431,7 @@
   document.addEventListener('input', function (ev) {
     var t = ev.target, d = t.dataset;
     if (d.in) { S[d.in] = t.value; if (d.in === 'line') $$('[data-line]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.line === t.value); }); if (d.in === 'point') $('#pointAsk').innerHTML = pointAsk(); if (d.in === 'line') $('#type').innerHTML = typeHtml(); }
+    else if ('etc' in d) { S.etc[S.field] = t.value; $('#etcAsk').innerHTML = etcAsk(); }
     else if (d.chat) { S.chat[d.chat] = t.value; $('#preview').innerHTML = previewHtml(d.chat); }
     else if (d.future) S.future[d.future] = t.value;
     else if (d.cardin) {   /* 입력칸에 적힌 카드 id로만 저장한다 */

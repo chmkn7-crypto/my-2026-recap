@@ -16,8 +16,13 @@ window.RECAP_DATA = {
 
 
   /* ---------- 2. 분야와 기사 링크 ----------
-     articles 한 줄 = 기사 하나. 줄을 복사해서 늘리거나, 비워 두어도 됩니다([]).
-     { title: '기사 제목', from: '언론사', url: 'https://...' }
+     common = 공통 기사 1개 (어떤 종류를 골라도 나옵니다)
+     kinds  = 세부 종류와 그 종류의 기사 1개. name은 버튼에 나오는 이름입니다.
+              "기타(직접 찾기)" 버튼은 모든 분야에 자동으로 붙으니 적지 마세요.
+     spare  = 자리가 없어서 빼 둔 기사. 학생에게는 안 보입니다. 쓰려면 빈 칸으로 옮기세요.
+     TODO라고 적힌 줄이 비어 있는 칸입니다. 아래처럼 채우세요.
+       { name: '걸그룹', title: '기사 제목', from: '언론사', url: 'https://기사주소' },
+     비워 두면 그 칸에는 기사 대신 검색어 복사 버튼이 나옵니다.
      likes   = 관심 포인트를 "좋아하는 것"으로 고를 때 보여 줄 예시
      curious = "궁금한 것"으로 고를 때 보여 줄 예시
      color = 폴더 색 */
@@ -26,8 +31,13 @@ window.RECAP_DATA = {
       id: 'kpop', name: 'K-POP', icon: 'music',
       likes: '그룹·가수·앨범·콘서트', curious: '앨범은 많이 팔리는데 왜 위기라고 할까?',
       color: '#d81b7a',
-      articles: [
-        { title: 'K-팝 황금기가 다시 돌아온다…음반판매 역대 최다', from: '헤럴드경제', url: 'https://v.daum.net/v/fkGsBk5TZU' },
+      common: { title: 'K-팝 황금기가 다시 돌아온다…음반판매 역대 최다', from: '헤럴드경제', url: 'https://v.daum.net/v/fkGsBk5TZU' },
+      kinds: [
+        { name: '보이그룹', title: '방탄소년단, 美 빌보드 연말결산 접수⋯‘톱 아티스트 – 듀오ㆍ그룹’ 등 정상', from: '이투데이', url: 'https://www.etoday.co.kr/news/view/2655259' },
+        { name: '걸그룹', title: '하츠투하츠, 3억 7000만 회 재생되더니…유튜브 코리아 연간 1위', from: '텐아시아', url: 'https://www.tenasia.co.kr/article/2026120240904' },
+        { name: '솔로·밴드', title: '한로로·우즈·카더가든 역주행 열풍…써클차트 톱100 중 구보 57%', from: '싱글리스트', url: 'https://www.slist.kr/news/articleView.html?idxno=785785' },
+      ],
+      spare: [
         { title: '[음반 판매량의 이면①] 음반 판매량으로 힘든 건 중소 기획사뿐?', from: '더팩트', url: 'https://v.daum.net/v/20260713000158948' }
       ]
     },
@@ -35,8 +45,13 @@ window.RECAP_DATA = {
       id: 'game', name: '게임·e스포츠', icon: 'gamepad',
       likes: '게임·팀·선수·캐릭터', curious: '게임하는 사람이 왜 줄었을까?',
       color: '#1700d1',
-      articles: [
-        { title: '[2026게임] 여가활동서 이용률 급감…도전적 한 해', from: '바이라인네트워크', url: 'https://byline.network/2026/01/6-315/' },
+      common: { title: '[2026 결산-게임] 中 추격·이용자 감소·IP 확장…생존 전략 다변화', from: '포인트데일리', url: 'https://www.pointdaily.co.kr/news/articleView.html?idxno=329484' },
+      kinds: [
+        { name: '모바일 게임', title: '넥슨 ‘메이플 키우기’ 반등세 눈길', from: '더게임스데일리', url: 'https://www.tgdaily.co.kr/news/articleView.html?idxno=407510' },
+        { name: 'PC·콘솔 게임', title: '사상 최초 8관왕, 2026 대한민국 게임대상은 ‘붉은사막’', from: '게임메카', url: 'https://www.gamemeca.com/view.php?gid=1783733' },
+        { name: 'e스포츠', title: '[롤드컵 결산] ‘페이커’가 달군 2026 월즈, 5년 만에 LPL로 왕좌 교체', from: '경향게임스', url: 'https://www.khgames.co.kr/news/articleView.html?idxno=310384' },
+      ],
+      spare: [
         { title: '게임은 안 해도 굿즈는 산다…2030이 게임에 남는 법', from: '연합뉴스', url: 'https://v.daum.net/v/20260725110201345' }
       ]
     },
@@ -44,29 +59,50 @@ window.RECAP_DATA = {
       id: 'sports', name: '스포츠', icon: 'trophy',
       likes: '팀·선수·종목·경기', curious: '암표는 왜 안 없어질까?',
       color: '#0a7d3c',
-      articles: [
-        { title: 'KBO 역대 최초 8개 구단 100만 관중 돌파, 정규시즌 최다 관중 신기록', from: '머니투데이', url: 'https://www.mt.co.kr/sports/2026/10/06/2026100518011270690' },
-        { title: '가을야구 열기에 암표도 기승…법 개정에도 SNS·오픈방은 사각', from: '서울신문', url: 'https://www.seoul.co.kr/news/newsView.php?id=20261025500066' }
-      ]
+      common: { title: '[AG 결산③] 달라진 메달 지형...한국 스포츠도 변해야 산다', from: '뉴스핌', url: 'https://www.newspim.com/news/view/20261006000435' },
+      kinds: [
+        { name: '야구', title: '2026년 KBO 이끈 2003년생들…김도영은 MVP·허인서는 신인왕', from: '스포츠투데이', url: 'https://sports.news.nate.com/view/20261126n31015' },
+        { name: '축구', title: '‘월드컵 탈락’부터 ‘모레노호의 진통’까지…한국축구 2026 A매치 결산', from: '스포츠한국', url: 'https://sports.news.nate.com/view/20261120n02911' },
+        { name: '동계 스포츠', title: '[2026 밀라노 동계올림픽 결산] 금 3개 등 종합 13위… 1020세대 유망주들 맹활약', from: '부산일보', url: 'https://mobile.busan.com/view/busan/view.php?code=2026022218110475547' },
+        { name: 'e스포츠', title: '[롤드컵 결산] ‘페이커’가 달군 2026 월즈, 5년 만에 LPL로 왕좌 교체', from: '경향게임스', url: 'https://www.khgames.co.kr/news/articleView.html?idxno=310384' },
+      ],
+      spare: []
     },
     {
       id: 'movie', name: '영화·드라마', icon: 'movie',
       likes: '작품·배우·감독·OST', curious: '요즘 극장에는 어떤 영화가 오래 걸릴까?',
       color: '#c42018',
-      articles: []
+      common: { title: 'K-콘텐츠 글로벌 흥행 이유는? 2026 상반기 넷플릭스 트렌드', from: '전자신문', url: 'https://www.etnews.com/20260717000015' },
+      kinds: [
+        { name: '극장 영화', title: '‘오디세이’의 힘… 2026년 극장 매출액 1조 돌파', from: '세계일보', url: 'https://www.segye.com/newsView/20261029516247' },
+        { name: 'OTT 드라마', title: '‘왕사남’ 존재감 드러낸 박지훈…이번엔 ‘취사병’ 흥행 요리한다', from: '서울경제', url: 'https://m.sedaily.com/article/20045014' },
+        { name: '예능', title: '‘흑백’이 다시 불지핀 요리 예능 열풍, 기세 이어갈 타자는?', from: '머니투데이', url: 'https://www.mt.co.kr/entertainment/2026/01/08/2026010816387210570' },
+      ],
+      spare: []
     },
     {
       id: 'webtoon', name: '웹툰·OTT', icon: 'book-open',
       likes: '웹툰·작가·시리즈·캐릭터', curious: '웹툰은 왜 자꾸 드라마로 만들어질까?',
       color: '#007f86',
-      articles: []
+      common: { title: '웹툰·웹소설에 꽂힌 OTT…원작 IP가 콘텐츠 경쟁력 가른다', from: 'MTN 머니투데이방송', url: 'https://news.mtn.co.kr/article/2026111713072423248' },
+      kinds: [
+        { name: '웹툰', title: '“천편일률적 웹툰 지겨워요” 네이버·카카오 대신 SNS로 이동하는 웹툰 산업', from: '조선일보', url: 'https://v.daum.net/v/20260423060132183' },
+        { name: '웹소설', title: '원작 드라마로 틔우고, 새 시즌 웹툰으로 띄운다', from: '세계일보', url: 'https://www.segye.com/newsView/20260908513848' },
+        { name: 'OTT 플랫폼', title: '티빙, 쿠팡플레이 제치고 OTT 2위 탈환 … 이용자 1000만명 육박', from: '뉴데일리', url: 'https://biz.newdaily.co.kr/site/data/html/2026/10/20/2026102000264.html' },
+      ],
+      spare: []
     },
     {
       id: 'ai', name: 'AI·기술', icon: 'zap',
       likes: 'AI 서비스·기기·로봇·앱', curious: 'AI로 숙제해도 괜찮을까?',
       color: '#5b2ee0',
-      articles: [
-        { title: '서울 중·고생 95% 생성형 AI 써봤다…교사 93% 의존 걱정돼', from: '뉴시스', url: 'https://v.daum.net/v/20260111071208949' },
+      common: { title: 'AI가 바꾼 산업 성장 방정식…ICT, 대전환의 한 해 [2026결산/총론 上]', from: '디지털데일리', url: 'https://www.ddaily.co.kr/page/view/2026121418030540432' },
+      kinds: [
+        { name: '생성형 AI', title: '생성형 AI 앱 순위 공개, 챗GPT 2470만 명보다 놀라운 건 사용시간 64% 폭증', from: '지디넷코리아', url: 'https://zdnet.co.kr/view/?no=20261013163218' },
+        { name: '스마트폰·기기', title: '삼성, 애플 제치고 스마트폰 1위 탈환… 이젠 폴더블·AI 대전', from: '서울신문', url: 'https://m.seoul.co.kr/news/economy/industry/2026/07/15/20260715031005' },
+        { name: '로봇', title: '칩 세척부터 물류 운반까지…휴머노이드 20대 첫 ‘실전 투입’', from: '서울경제', url: 'https://m.sedaily.com/article/20100860' },
+      ],
+      spare: [
         { title: '우리 아이들은 실험용 쥐가 아니다…AI 활용의 덫', from: '지디넷코리아', url: 'https://zdnet.co.kr/view?no=20261016084716' }
       ]
     },
@@ -74,16 +110,21 @@ window.RECAP_DATA = {
       id: 'sns', name: '유튜브·SNS', icon: 'heart',
       likes: '채널·크리에이터·챌린지·밈', curious: '숏폼은 왜 끊기 어려울까?',
       color: '#d13c0c',
-      articles: [
-        { title: '2025 스마트폰 과의존 실태조사: 청소년 43%, 숏폼 이용 91.7%', from: '머니투데이', url: 'https://www.mt.co.kr/tech/2026/03/27/2026032710122977237' },
-        { title: '온 가족 모였는데 애들은 유튜브 삼매경…청소년 SNS 금지 정말 과할까', from: '뉴시스', url: 'https://www.newsis.com/view/NISX20260212_0003512462' }
-      ]
+      common: { title: '유튜브, 2026년 한국 연말 결산 발표…인기 크리에이터 1위부터 최고 인기곡까지 트렌드 공개', from: '스타트업엔', url: 'https://www.startupn.kr/news/articleView.html?idxno=60854' },
+      kinds: [
+        { name: '유튜버·크리에이터', title: '3일 만에 구독자 100만, ‘충주맨’ 김선태 열풍 왜?', from: '한국일보', url: 'https://v.daum.net/v/20260305210247899' },
+        { name: '숏폼·챌린지', title: '올해 한국 틱톡 최고 트렌드는 ‘두바이 쫀득 쿠키’…인기 음원 1위는 코르티스', from: '파이낸셜뉴스', url: 'https://www.fnnews.com/news/202612071036110729' },
+        { name: '신조어·밈', title: '‘영크크’ 모르면 당신은 ‘늙크크’…최신 유행어 된 코르티스 노래', from: '조선일보', url: 'https://news.nate.com/view/20260605n00442' },
+      ],
+      spare: []
     }
   ],
   CUSTOM_LIKES: '인물·작품·제품·장소', CUSTOM_CURIOUS: '올해 이 분야는 왜 달라졌을까?',
 
   /* "소스 찾기"에 넣을 검색어 */
-  SEARCH_BASIC: '2026 {분야} 결산',     /* 기사 링크가 비어 있는 분야에서만 나옵니다 */
+  SEARCH_BASIC: '2026 {분야} 결산',     /* 공통 기사가 비어 있거나, 분야를 직접 입력했을 때 나옵니다 */
+  SEARCH_KIND: '2026 {종류} 결산',      /* 종류별 기사가 비어 있거나, 기타(직접 찾기)를 골랐을 때 나옵니다 */
+  KIND_ETC: '기타(직접 찾기)',
   SEARCH_POINT: '2026 {관심 포인트}',
   SEARCH_FUTURE: '2027 {분야} 전망',
   POINT_GUIDE: '이 분야에서 내가 더 알고 싶은 것 하나를 정하고, 소스 찾기로 기사를 1~2개 더 넣으세요. 이 자료가 내 매거진의 MY PICK이 돼요.',
@@ -212,23 +253,23 @@ window.RECAP_DATA = {
   },
 
 
-  /* ---------- 7. 에디터의 한 줄 평 (MISSION 7) ---------- */
+  /* ---------- 7. 나의 한 줄 평 (MISSION 7) ---------- */
   ONE_LINE_BEFORE: '2026년 {분야}는',
   ONE_LINE_AFTER: '의 해였다',
   ONE_LINE_IDEAS: ['신기록', '반전', '도전', '팬심', '역주행', '변화'],
 
-  /* 나의 2026 타입. 이름과 설명만 고치세요. when은 어떤 학생이 이 타입이 되는지 적은 메모입니다.
+  /* 나의 2026 타입. 이름과 설명만 고치세요. {분야}는 학생이 고른 분야로 바뀝니다. when은 어떤 학생이 이 타입이 되는지 적은 메모입니다.
      점수가 가장 높은 타입 하나로 정해집니다. */
   TYPES: {
-    editor:    { name: '올클리어 편집장형', icon: 'book-open', desc: '하나도 빼놓지 않고 다 채웠다. 이 매거진은 당장 내일 발행해도 된다.', when: 'MISSION 7까지 모두 채우고 선택 카드 2장 이상' },
-    fan:       { name: '덕질 분석가형', icon: 'heart', desc: '좋아하는 걸 설명하다 보면 어느새 전문가. 용어까지 꿰고 있는 진짜 팬이다.', when: '용어 사전 카드, 관심 포인트와 MY PICK' },
-    toon:      { name: '장면 포착형', icon: 'image', desc: '긴 이야기도 네 컷이면 충분하다. 한 해의 결정적 장면을 놓치지 않는다.', when: '4컷 만화 또는 하이라이트 영상 카드' },
-    builder:   { name: '세계관 설계자형', icon: 'bullseye', desc: '흩어진 이야기를 하나로 잇는다. 이 사람 머릿속에는 올해의 지도가 그려져 있다.', when: '세계관 지도 카드' },
-    dj:        { name: '트렌드 DJ형', icon: 'music', desc: '한 해를 귀로 남기는 사람. 같은 이야기도 이 사람이 틀면 재미있다.', when: '라디오 카드' },
-    prophet:   { name: '트렌드 예언가형', icon: 'eye', desc: '올해를 정리하면서 눈은 이미 2027년에 가 있다. 내년 이맘때 꼭 다시 열어 볼 것.', when: '2027 예언을 길고 자세하게 씀' },
-    detective: { name: '숫자 탐정형', icon: 'search', desc: '"진짜야?"라고 묻고 원문까지 따라간다. 숫자 앞에서는 아무도 못 속인다.', when: '덕력 테스트 카드, 숫자를 뽑고 인용 번호로 확인함' },
-    collector: { name: '근거 수집가형', icon: 'folder', desc: '말보다 자료가 먼저. 모아 둔 근거로 조용히 설득하는 스타일이다.', when: '한눈에 보기, 발표 자료, 결산 리포트 카드, 소스와 채팅 재료를 많이 모음' },
-    minimal:   { name: '여백의 미형', icon: 'note', desc: '꼭 필요한 것만 남겼다. 빈칸을 채우면 타입이 바뀔지도 모른다.', when: '채운 것이 거의 없음' }
+    allclear:  { name: '{분야} 올클리어 마스터형', icon: 'book-open', desc: '하나도 빼놓지 않고 다 채웠다. 이 매거진은 당장 내일 발행해도 된다.', when: 'MISSION 7까지 모두 채우고 선택 카드 2장 이상' },
+    fan:       { name: '{분야} 덕질 분석가형', icon: 'heart', desc: '좋아하는 걸 설명하다 보면 어느새 전문가. 용어까지 꿰고 있는 진짜 팬이다.', when: '용어 사전 카드, 관심 포인트와 MY PICK' },
+    toon:      { name: '{분야} 장면 포착형', icon: 'image', desc: '긴 이야기도 네 컷이면 충분하다. 한 해의 결정적 장면을 놓치지 않는다.', when: '4컷 만화 또는 하이라이트 영상 카드' },
+    builder:   { name: '{분야} 세계관 설계자형', icon: 'bullseye', desc: '흩어진 이야기를 하나로 잇는다. 이 사람 머릿속에는 올해의 지도가 그려져 있다.', when: '세계관 지도 카드' },
+    dj:        { name: '{분야} 트렌드 DJ형', icon: 'music', desc: '한 해를 귀로 남기는 사람. 같은 이야기도 이 사람이 틀면 재미있다.', when: '라디오 카드' },
+    prophet:   { name: '{분야} 트렌드 예언가형', icon: 'eye', desc: '올해를 정리하면서 눈은 이미 2027년에 가 있다. 내년 이맘때 꼭 다시 열어 볼 것.', when: '2027 예언을 길고 자세하게 씀' },
+    detective: { name: '{분야} 숫자 탐정형', icon: 'search', desc: '"진짜야?"라고 묻고 원문까지 따라간다. 숫자 앞에서는 아무도 못 속인다.', when: '덕력 테스트 카드, 숫자를 뽑고 인용 번호로 확인함' },
+    collector: { name: '{분야} 근거 수집가형', icon: 'folder', desc: '말보다 자료가 먼저. 모아 둔 근거로 조용히 설득하는 스타일이다.', when: '한눈에 보기, 발표 자료, 결산 리포트 카드, 소스와 채팅 재료를 많이 모음' },
+    minimal:   { name: '{분야} 여백의 미형', icon: 'note', desc: '꼭 필요한 것만 남겼다. 빈칸을 채우면 타입이 바뀔지도 모른다.', when: '채운 것이 거의 없음' }
   },
 
 
@@ -237,10 +278,10 @@ window.RECAP_DATA = {
      남는 내용이 없으면 그 줄이 통째로 빠집니다. {선택 카드 제목} 줄은 결과를 적은 카드 수만큼 반복됩니다. */
   SITE_PROMPT: [
     "2026년 {분야}를 결산하는 'MY 2026 RECAP' 디지털 매거진 사이트를 만들어 줘.",
-    '실제 잡지처럼 화면을 한 장씩 넘기며 보는 구성으로, 아래 순서대로 만들어 줘.',
+    '화면을 한 장씩 넘기며 보는 구성으로, 아래 순서대로 만들어 줘.',
     '숫자와 사실에는 출처를 표시하고, 자료에 없는 내용은 넣지 마.',
     '',
-    'COVER: MY 2026 RECAP / {분야} / 편집장 {이름}',
+    'COVER: MY 2026 RECAP / {분야} / made by {이름}',
     '2026 KEYWORDS: {키워드}',
     'TOP 3 TRENDS: {TOP3}',
     'BIG ISSUE: {빅이슈}',
@@ -248,8 +289,16 @@ window.RECAP_DATA = {
     'MY PICK: {관심 포인트} — {마이픽}',
     '{선택 카드 제목}: {선택 카드 결과}',
     '2027 PREDICTION: 근거 {예언 근거} / 내 예상 {내 예상}',
-    "EDITOR'S NOTE: 2026년 {분야}는 {빈칸}의 해였다",
-    "마지막 장: 편집장 {이름}의 2026 타입은 '{타입}'"
+    '나의 한 줄 평: 2026년 {분야}는 {빈칸}의 해였다',
+    "마지막 장: {이름}의 2026 {분야} 타입은 '{타입}'",
+    '',
+    '디자인 조건:',
+    '- 인스타 스토리·카드뉴스처럼 한 화면에 메시지 하나만',
+    '- 화면마다 글은 3문장 이내, 나머지는 큰 숫자·아이콘·이모지·그래프로',
+    '- 긴 인용문과 설명 문단은 넣지 말고, 출처는 화면 아래 작은 글씨로 한 줄만',
+    '- 전체 12장 이내',
+    '- 고등학생이 1분 안에 다 넘겨 볼 수 있게',
+    "- '편집장', '편집부' 같은 표현은 쓰지 말고, 고등학생 친구에게 말하듯 가볍고 짧은 말투로"
   ],
 
 

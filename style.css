@@ -159,7 +159,7 @@ div[role=tabpanel] > h2:first-child { justify-content: flex-start; gap: 4px; }
 .line .nb span { white-space: nowrap; }
 
 /* ---------- M2, M6 추가 ---------- */
-.guide { color: #3c3e4a; margin-bottom: 8px; } .todo .fl { margin-top: 12px; } p.t-note { margin-top: 10px; font-size: 15px; background: #fff; border: 1.5px dashed #8a91bb; border-radius: 12px; padding: 10px 14px; }
+.guide { color: #3c3e4a; margin-bottom: 8px; } .todo .fl { margin-top: 12px; } .chips.kinds { margin: 8px 0 14px; } .todo p.t-note::before { content: none; } p.t-note { margin-top: 10px; font-size: 15px; background: #fff; border: 1.5px dashed #8a91bb; border-radius: 12px; padding: 10px 14px; }
 .ticks.t3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); } .ticks.t3 .tick { padding: 14px; font-size: 16px; }
 .link.in { padding: 0; color: var(--blue); font-size: inherit; font-weight: 700; }
 .slow { display: flex; gap: 10px; align-items: center; background: var(--yellow); border-radius: 12px; padding: 12px 16px; margin: 12px 0; font-weight: 600; }

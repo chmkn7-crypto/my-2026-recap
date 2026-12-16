@@ -23,7 +23,7 @@
 
   /* ---------- 저장 ----------
      선택 카드는 카드마다 따로 저장한다: my-2026-recap-v2:card:words 처럼 카드 하나에 키 하나 */
-  function blank() { return { name: '', field: '', custom: '', kind: {}, etc: {}, point: '', way: 'likes', max: 0, checks: {}, first: '', up: {}, chat: {}, pick: '', cite: false, card: '', future: {}, line: '' }; }
+  function blank() { return { name: '', field: '', custom: '', kind: {}, etc: {}, point: '', way: 'likes', max: 0, checks: {}, first: '', up: {}, chat: {}, pick: '', cite: false, card: '', siteCard: '', future: {}, line: '' }; }
   var S = load(), CARD = loadCards();
   function load() {
     var b = blank(), v;
@@ -54,6 +54,7 @@
   function chatOk(key) { return chatOkRaw(key) && !isPrompt(key); }
   function cardOk(id) { return !!tr(CARD[id]); }
   function cardsDone() { return D.EXTRAS.filter(function (e) { return cardOk(e.id); }); }
+  function siteCard() { var c = cardsDone(); return c.filter(function (e) { return e.id === S.siteCard; })[0] || c[0] || null; }   /* 프롬프트에 넣을 카드 한 장. 기본은 첫 번째 */
   function chats() { return CHAT.filter(chatOk).length; }
   function extra(id) { return D.EXTRAS.filter(function (e) { return e.id === id; })[0]; }
   function cardsMade() { return D.EXTRAS.filter(function (e) { return e.id === S.first || cardOk(e.id) || S.up[e.id]; }); }   /* 패들렛에 올려야 할 카드 */
@@ -75,25 +76,7 @@
     ];
   }
 
-  /* 나의 2026 타입: 점수가 가장 높은 하나 */
-  function named(k) { var t = D.TYPES[k]; return { name: T(t.name), icon: t.icon, desc: t.desc }; }
-  function typeOf() {
-    var ready = checklist().slice(0, -1).every(function (x) { return x.ok; });
-    if (ready && cardsDone().length >= 2) return named('allclear');
-    var guess = tr(S.future.b).length, sc = {
-      fan: (cardOk('words') ? 4 : 0) + (tr(S.point) ? .5 : 0) + (chatOk('mypick') ? 1 : 0),
-      toon: cardOk('comic') || cardOk('video') ? 4.5 : 0,
-      builder: cardOk('map') ? 4.5 : 0,
-      dj: cardOk('radio') ? 4.5 : 0,
-      prophet: (futureOk() ? 2 : 0) + Math.min(3, guess / 10),
-      detective: (cardOk('quiz') ? 3 : 0) + (S.cite ? 2 : 0) + (chatOk('number') ? 1 : 0) + (S.pick ? 1.2 : 0),
-      collector: (cardOk('slides') || cardOk('glance') || cardOk('report') ? 3 : 0) + (S.checks.sources ? .7 : 0) + (S.checks.mine ? .8 : 0) + chats() * .3
-    }, best = 'minimal', top = 1.4;
-    Object.keys(sc).forEach(function (k) { if (sc[k] > top) { top = sc[k]; best = k; } });
-    return named(best);
-  }
-
-  /* 매거진 재료. 재료 확인 화면과 사이트 설명문이 같은 값을 쓴다 */
+  /* 매거진 재료. 재료 확인 화면과 사이트 프롬프트가 같은 값을 쓴다 */
   function list(key, mark) { return chatOk(key) ? P.items(S.chat[key]).map(function (x, i) { return mark(i) + P.cut(x.t, 50) + (x.d ? ': ' + P.cut(x.d, 90) : ''); }) : []; }
   function material() {
     var n = chatOk('number') ? numPick() : '', nt = chatOk('number') ? P.numberText(S.chat.number, n) : '';
@@ -106,13 +89,15 @@
   function siteText() {
     var m = material(), v = {
       '분야': fieldName(), '이름': tr(S.name), '관심 포인트': tr(S.point), '키워드': m.keywords.join(' '), 'TOP3': m.top3.join(' '), '빅이슈': m.issue,
-      '숫자': m.num && m.numText !== m.num ? m.num + (m.numText ? ' (' + m.numText + ')' : '') : m.numText, '마이픽': m.mypick, '예언 근거': m.a, '내 예상': m.b, '빈칸': tr(S.line), '타입': typeOf().name
+      '숫자': m.num && m.numText !== m.num ? m.num + (m.numText ? ' (' + m.numText + ')' : '') : m.numText, '마이픽': m.mypick, '예언 근거': m.a, '내 예상': m.b, '빈칸': tr(S.line)
     }, out = [];
+    var c = siteCard(), n = 0;
+    if (c) { v['선택 카드 제목'] = T(c.name); v['선택 카드 결과'] = tr(CARD[c.id]); }
     D.SITE_PROMPT.forEach(function (line) {
-      if (line.indexOf('{선택 카드') >= 0) cardsDone().forEach(function (e) { v['선택 카드 제목'] = T(e.name); v['선택 카드 결과'] = tr(CARD[e.id]); out.push(P.compose(line, v)); });
-      else out.push(P.compose(line, v));
+      var x = P.compose(line, v); if (x === null) return;
+      out.push(x.replace(/^\d+장 /, function () { return ++n + '장 '; }));   /* 빠진 장이 있으면 번호 당기기 */
     });
-    return out.filter(function (x) { return x !== null; }).join('\n');
+    return out.join('\n');
   }
   /* ---------- 도우미 ---------- */
   var toastT;
@@ -275,14 +260,12 @@
       '<label class="fl" for="fb">내 예상</label><textarea id="fb" data-future="b" rows="2" maxlength="160" placeholder="' + esc(T('2027년 {분야}는 이렇게 될 것 같다')) + '">' + esc(S.future.b) + '</textarea></div></li></ol>');
   };
 
-  function typeHtml() { var t = typeOf(); return '<i>' + C.folder(fieldObj() ? fieldObj().color : BLUE, 104, t.icon) + '</i><div><small>' + esc(tr(S.name) || '나') + '의 2026 타입</small><h2>' + esc(t.name) + '</h2><p>' + esc(t.desc) + '</p></div>'; }
   V.m7 = function () {
     var ideas = (chatOk('keywords') ? P.items(S.chat.keywords) : []).map(function (x) { return x.t; }).filter(function (t) { return t.length <= 14; });
     ideas = ideas.concat(D.ONE_LINE_IDEAS).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 9);
     return mission(7, head(7, '빈칸에 들어갈 말을 쓰거나, 아래에서 골라 누르세요.') +
       '<div class="line"><span>' + esc(T(D.ONE_LINE_BEFORE)) + '</span><span class="nb"><input id="line" data-in="line" maxlength="16" autocomplete="off" aria-label="빈칸" placeholder="○○" value="' + esc(S.line) + '"><span>' + esc(D.ONE_LINE_AFTER) + '</span></span></div>' +
-      '<div class="chips">' + ideas.map(function (x) { return '<button type="button" class="chip" data-line="' + esc(x) + '" aria-pressed="' + (x === S.line) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
-      '<div class="type" id="type">' + typeHtml() + '</div><p class="small">타입은 지금까지 채운 내용으로 정해져요. 앞 미션을 더 채우면 바뀔 수 있어요.</p>');
+      '<div class="chips">' + ideas.map(function (x) { return '<button type="button" class="chip" data-line="' + esc(x) + '" aria-pressed="' + (x === S.line) + '">' + esc(x) + '</button>'; }).join('') + '</div>');
   };
 
   V.m8 = function () {
@@ -292,7 +275,11 @@
     function row(en, body, go, s, cls) {
       return '<section class="mat ' + (body ? '' : 'empty ') + (cls || '') + '"><header><h2' + (/[가-힣]/.test(en) ? ' class="ko"' : '') + '>' + en + '</h2><button type="button" data-go="' + go + '"' + (s != null ? ' data-gosub="' + s + '"' : '') + ' aria-label="' + en + ' 고치기">고치기</button></header>' + (body || none) + '</section>';
     }
-    var cards = cardsDone().map(function (e) { return '<p><b>' + esc(T(e.name)) + '</b> ' + esc(tr(CARD[e.id])) + '</p>'; }).join('');
+    var done = cardsDone(), sc = siteCard();
+    function card(e) { return '<b>' + esc(T(e.name)) + '</b> ' + esc(tr(CARD[e.id])); }
+    var cards = done.length > 1 ? '<p class="ask1">매거진에 넣을 카드 하나를 고르세요.</p><div class="one" role="radiogroup" aria-label="매거진에 넣을 카드">' + done.map(function (e) {
+      return '<button type="button" role="radio" aria-checked="' + (e === sc) + '" data-sitecard="' + e.id + '"><i></i><span>' + card(e) + '</span></button>';
+    }).join('') + '</div>' : done.length ? '<p>' + card(done[0]) + '</p>' : '';
     return mission(8, head(8, '매거진에 들어갈 순서예요. 고칠 곳이 있으면 고치기를 누르세요.') + '<div class="mats">' +
       row('COVER', hasField() ? '<p><b>MY 2026 RECAP</b> ' + esc(fieldName()) + (tr(S.name) ? ' / made by ' + esc(tr(S.name)) : '') + '</p>' : '', 1) +
       row('2026 KEYWORDS', lines(m.keywords), 4, 0) + row('TOP 3 TRENDS', lines(m.top3), 4, 1) + row('BIG ISSUE', txt(m.issue), 4, 2) +
@@ -300,14 +287,13 @@
       row('MY PICK', m.mypick || tr(S.point) ? '<p>' + (tr(S.point) ? '<b>' + esc(S.point) + '</b> ' : '') + esc(m.mypick) + '</p>' + (m.mypick ? '' : '<p class="none">이야기가 비어 있음</p>') : '', 4, 4) +
       row('선택 카드', cards, 5) +
       row('2027 PREDICTION', m.a || m.b ? (m.a ? '<p><b>근거</b> ' + esc(m.a) + '</p>' : '<p class="none">근거가 비어 있음</p>') + (m.b ? '<p><b>내 예상</b> ' + esc(m.b) + '</p>' : '<p class="none">내 예상이 비어 있음</p>') : '', 6) +
-      row('나의 한 줄 평', tr(S.line) ? '<p>' + esc(T(D.ONE_LINE_BEFORE)) + ' <b>' + esc(tr(S.line)) + '</b>' + esc(D.ONE_LINE_AFTER) + '</p>' : '', 7) +
-      row('나의 2026 타입', '<p><b>' + esc(typeOf().name) + '</b> ' + esc(typeOf().desc) + '</p>', 7) + '</div>');
+      row('나의 한 줄 평', tr(S.line) ? '<p>' + esc(T(D.ONE_LINE_BEFORE)) + ' <b>' + esc(tr(S.line)) + '</b>' + esc(D.ONE_LINE_AFTER) + '</p>' : '', 7) + '</div>');
   };
 
   V.m9 = function () {
     var miss = [['채팅 재료 ' + (5 - chats()) + '개', chats() === 5], ['선택 카드', cardsDone().length], ['2027 예언', futureOk()], ['나의 한 줄 평', tr(S.line)]].filter(function (x) { return !x[1]; }), text = siteText();
-    return mission(9, head(9, '아래 설명문만 붙여 넣으면 노트북이 내 매거진 사이트를 만들어 줘요.') +
-      '<ol class="todo"><li><div><h2>설명문 복사하기</h2><pre class="site" tabindex="0">' + esc(text) + '</pre>' + copyBtn(text, '설명문 복사', 'big') +
+    return mission(9, head(9, '아래 프롬프트만 붙여 넣으면 노트북이 내 매거진 사이트를 만들어 줘요.') +
+      '<ol class="todo"><li><div><h2>프롬프트 복사하기</h2><pre class="site" tabindex="0">' + esc(text) + '</pre>' + copyBtn(text, '프롬프트 복사', 'big') +
       (miss.length ? '<p class="small">비어 있어서 빠진 곳이 있어요: ' + miss.map(function (x) { return x[0]; }).join(', ') + '. 이대로 만들어도 돼요.</p>' : '') + '</div></li>' +
       '<li><div><h2>노트북에서 순서대로 누르기</h2><div class="flow"><span>스튜디오</span><span>사이트 도구</span><span>언어 "한국어"</span><span>소스 전체 선택</span><span>설명 칸에 붙여 넣기</span><span>지금 생성</span></div></div></li></ol>' +
       '<p class="slow">' + icon('clock', 22) + '<span>사이트가 만들어지는 동안 다음 미션(제출)을 미리 봐 두세요.</span></p>' +
@@ -426,11 +412,12 @@
       S.card = d.card; save(); render();
       $('[data-card="' + d.card + '"]').focus({ preventScroll: true }); $('#detail').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return;
     }
-    if (d.line) { S.line = d.line; save(); $('#line').value = d.line; $$('[data-line]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); chrome(); $('#type').innerHTML = typeHtml(); return; }
+    if (d.line) { S.line = d.line; save(); $('#line').value = d.line; $$('[data-line]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); chrome(); return; }
+    if (d.sitecard) { S.siteCard = d.sitecard; save(); $$('[data-sitecard]').forEach(function (x) { x.setAttribute('aria-checked', x === b); }); return; }
   });
   document.addEventListener('input', function (ev) {
     var t = ev.target, d = t.dataset;
-    if (d.in) { S[d.in] = t.value; if (d.in === 'line') $$('[data-line]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.line === t.value); }); if (d.in === 'point') $('#pointAsk').innerHTML = pointAsk(); if (d.in === 'line') $('#type').innerHTML = typeHtml(); }
+    if (d.in) { S[d.in] = t.value; if (d.in === 'line') $$('[data-line]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.line === t.value); }); if (d.in === 'point') $('#pointAsk').innerHTML = pointAsk(); }
     else if ('etc' in d) { S.etc[S.field] = t.value; $('#etcAsk').innerHTML = etcAsk(); }
     else if (d.chat) { S.chat[d.chat] = t.value; $('#preview').innerHTML = previewHtml(d.chat); }
     else if (d.future) S.future[d.future] = t.value;

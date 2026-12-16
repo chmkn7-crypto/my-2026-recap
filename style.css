@@ -182,17 +182,17 @@ div[role=tabpanel] > h2:first-child { justify-content: flex-start; gap: 4px; }
 .ups i { width: 26px; height: 26px; border-radius: 50%; background: #d11a1a; color: #fff; font-style: normal; font-weight: 900; display: grid; place-items: center; flex: none; } .ups small { display: block; font-size: 14px; } .ups em { margin-left: auto; font-style: normal; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .ups .ok button { background: #fff; border: 1.5px solid #c9cee6; color: var(--ink); } .ups .ok i { background: #118239; }
 
-/* ---------- M7 타입 ---------- */
-.type { display: flex; align-items: center; gap: 22px; margin-top: 26px; padding: 20px 24px; border-radius: 18px; background: #fff; border: 1.5px solid #c9cee6; } .type small { font-size: 15px; font-weight: 600; color: var(--sub); } .type h2 { font-size: 26px; font-weight: 800; color: var(--blue); }
-
 /* ---------- M8 재료 확인 ---------- */
 .mats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mat { position: relative; background: #fff; border: 1.5px solid #c9cee6; border-radius: 14px; padding: 12px 16px 14px; font-size: 15px; line-height: 1.5; min-width: 0; }
-.mat:first-child, .mat:last-child { grid-column: 1 / -1; }
+.mat:first-child { grid-column: 1 / -1; }
 .mat header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; } .mat h2 { font: 400 24px/1.1 var(--pix); color: var(--blue); } .mat header button { font-size: 14px; font-weight: 700; color: var(--blue); background: #eceffa; border-radius: 99px; padding: 4px 13px; white-space: nowrap; } .mat header button:hover { background: #dbe1ff; }
 .mat ul { list-style: none; } .mat li + li, .mat p + p { margin-top: 4px; } .mat strong { display: block; font-size: 30px; font-weight: 900; line-height: 1.25; }
 .mat.empty { background: #ebecf1; border: 1.5px dashed #a5a9ba; } .mat.empty h2 { color: #5d6070; } .none { color: #5d6070; font-weight: 600; }
 .mat h2.ko { font: 800 18px/1.4 var(--body); } .mat.num p { margin-top: 16px; padding-right: 4px; } .mat.num strong { padding-right: 110px; } .stamp { position: absolute; right: 14px; top: 43px; transform: rotate(-9deg); border: 3px double #c2136a; color: #c2136a; border-radius: 10px; padding: 3px 10px; text-align: center; background: #fff; line-height: 1.2; } .stamp b { display: block; font-size: 16px; font-weight: 900; } .stamp i { font: 400 16px/1 var(--pix); }
+
+.ask1 { font-weight: 600; color: var(--sub); } .one { display: grid; gap: 6px; margin-top: 6px; } .one button { display: flex; gap: 10px; align-items: flex-start; text-align: left; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #c9cee6; line-height: 1.45; } .one button:hover { border-color: var(--blue); }
+.one i { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 2px solid #8a91bb; background: #fff; } .one [aria-checked=true] { border-color: var(--blue); background: #eceffa; } .one [aria-checked=true] i { border: 6px solid var(--blue); }
 
 /* ---------- M9 매거진 ---------- */
 .site { font: 500 15px/1.6 var(--body); white-space: pre-wrap; background: #fff; border: 1.5px solid #b9bfdd; border-radius: 14px; padding: 16px 18px; max-height: 270px; overflow: auto; margin-bottom: 14px; user-select: text; }
@@ -226,7 +226,7 @@ div[role=tabpanel] > h2:first-child { justify-content: flex-start; gap: 4px; }
   .dock { width: calc(100vw - 20px); justify-content: space-between; } .dock .btn:last-child { flex: 1; }
   .desktop { padding: 16px 12px 110px; } .wb { padding: 22px 18px 20px; } h1 { font-size: 27px; } .lead { font-size: 17px; margin-bottom: 18px; }
   .cards9 { gap: 7px; } .sub2 { grid-template-columns: 1fr; gap: 22px; }
-  .mats { grid-template-columns: 1fr; } .type { flex-direction: column; align-items: flex-start; }
+  .mats { grid-template-columns: 1fr; }
   .menubar { padding: 8px 12px; gap: 8px; flex-wrap: wrap; } .load i { width: 9px; }
 }
 @media (max-width: 560px) {

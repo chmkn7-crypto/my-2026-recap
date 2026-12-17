@@ -88,16 +88,27 @@
   }
   function siteText() {
     var m = material(), v = {
-      '분야': fieldName(), '이름': tr(S.name), '관심 포인트': tr(S.point), '키워드': m.keywords.join(' '), 'TOP3': m.top3.join(' '), '빅이슈': m.issue,
+      '분야': hasField() ? fieldName() : '', '이름': tr(S.name), '관심 포인트': tr(S.point), '키워드': m.keywords.join(' '), 'TOP3': m.top3.join(' '), '빅이슈': m.issue,
       '숫자': m.num && m.numText !== m.num ? m.num + (m.numText ? ' (' + m.numText + ')' : '') : m.numText, '마이픽': m.mypick, '예언 근거': m.a, '내 예상': m.b, '빈칸': tr(S.line)
     }, out = [];
-    var c = siteCard(), n = 0;
-    if (c) { v['선택 카드 제목'] = T(c.name); v['선택 카드 결과'] = tr(CARD[c.id]); }
+    var c = siteCard(), n = 0, no = {};
+    function noField(s) { return v['분야'] ? s : s.replace(/ \{분야\}([를는])?/g, function (_, j) { return j === '를' ? '을' : j === '는' ? '은' : ''; }); }   /* 분야를 안 골랐으면 "2026년을 …" */
+    if (c) { v['선택 카드 제목'] = T(noField(c.name)); v['선택 카드 결과'] = tr(CARD[c.id]); }
+    for (var key in v) if (/^\(예시\)/.test(v[key])) v[key] = '';   /* 예시 문구는 빈칸으로 본다 */
     D.SITE_PROMPT.forEach(function (line) {
+      if (/\{마이픽\}/.test(line) && !v['마이픽']) return;   /* 이야기가 없으면 관심 포인트 이름만 남기지 않고 줄째 빼기 */
+      if (!/ \/ \{분야\}/.test(line)) line = noField(line);
       var x = P.compose(line, v); if (x === null) return;
-      out.push(x.replace(/^\d+장 /, function () { return ++n + '장 '; }));   /* 빠진 장이 있으면 번호 당기기 */
+      var it = x.match(/^(?:- | +)(\d+)장: /);   /* 스타일 조건의 장 줄: 짝이 되는 장이 빠졌으면 같이 빼기 */
+      if (it && (!no[it[1]] || (/TOP 3/.test(x) && !v['TOP3']))) return;
+      out.push(it ? x.replace(/\d+/, no[it[1]]) : x.replace(/^(\d+)장 /, function (_, k) { no[k] = ++n; return n + '장 '; }));   /* 빠진 장이 있으면 번호 당기기 */
     });
-    return out.join('\n');
+    /* "N개만:" 줄은 아래에 남은 장 줄 수에 맞추고, 하나도 없으면 빼기 */
+    return out.map(function (x, i) {
+      if (!/\d+개만:$/.test(x)) return x;
+      for (var k = i + 1; /^ +\d+장: /.test(out[k] || ''); k++);
+      return k - i - 1 ? x.replace(/\d+(?=개만:$)/, k - i - 1) : null;
+    }).filter(function (x) { return x !== null; }).join('\n');
   }
   /* ---------- 도우미 ---------- */
   var toastT;
@@ -227,7 +238,7 @@
     }
     if (key === 'issue' || key === 'mypick') return '<h3>매거진에 이렇게 들어가요</h3><p>' + esc(material()[key]) + '</p>';
     var it = P.items(raw);
-    return '<h3>매거진에 이렇게 들어가요</h3><ol class="got">' + it.map(function (x) { return '<li>' + esc(P.cut(x.t, 50)) + '</li>'; }).join('') + '</ol>' +
+    return '<h3>매거진에 이렇게 들어가요</h3><ol class="got">' + it.map(function (x) { return P.cut(x.t, 50); }).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
       (it.length < 3 ? '<p class="warn">' + it.length + '개만 찾았어요. 한 줄에 하나씩 적으면 3개가 다 들어가요.</p>' : '');
   }
   V.m4 = function () {
@@ -367,9 +378,9 @@
       top3: '1위: 음반 판매 신기록 - 상반기에만 4953만 장이 팔렸습니다. [2]\n2위: 중소 기획사의 위기 - 판매량만으로는 제작비를 감당하기 어렵습니다. [2]\n3위: 황금기 논쟁 - 같은 숫자를 두고 해석이 갈렸습니다. [1]',
       issue: '가장 큰 사건은 상반기 음반 판매 신기록입니다. [1]\n2023년 상반기 4617만 장을 넘어섰습니다. [2]\n하지만 중소 기획사는 체감하지 못한다고 말해, 숫자를 어떻게 읽을지가 중요해졌습니다. [2]',
       number: '가장 인상적인 숫자는 **4953만 장**입니다. 2026년 상반기 K팝 음반 판매량으로, 2023년 상반기 4617만 장보다 많습니다. [2]',
-      mypick: '(예시) 관심 포인트 자료에서 찾은 이야기가 여기에 들어갑니다. [3]'
+      mypick: '중소 기획사 제작자들은 음반 판매 신기록을 체감하지 못한다고 말합니다. [2]'
     };
-    S.future = { a: '(예시) 새로 넣은 전망 기사에서 찾은 근거가 여기에 들어갑니다. [4]', b: '판매량보다 공연이 더 중요해질 것 같다' };
+    S.future = { a: '음반 판매량만으로는 제작비를 감당하기 어렵다는 말이 나옵니다. [2]', b: '판매량보다 공연이 더 중요해질 것 같다' };
     S.card = 'comic'; saveCard('comic', '신기록 소식에 다 같이 기뻐하다가 통장을 보는 기획사 사장님'); saveCard('words', '초동 = 앨범이 나오고 일주일 동안 팔린 양');
     S.line = '신기록과 질문';
   }
